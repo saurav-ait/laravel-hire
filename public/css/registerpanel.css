@@ -1,0 +1,499 @@
+/* ==========================================================================
+   REGISTER PAGE — HireAisa Workforce
+   Same tokens as the rest of the site:
+   orange #f68c1f · navy #161c27 · light grey #f7f7f7
+   Nunito (headings, buttons) · Open Sans (body, inputs)
+   ========================================================================== */
+
+:root {
+  --rg-accent:      #f68c1f;
+  --rg-accent-dark: #e07a10;
+  --rg-accent-soft: #fdf0e0;
+  --rg-navy:        #161c27;
+  --rg-heading:     #1a1a1a;
+  --rg-body:        #6b7280;
+  --rg-border:      #e5e7eb;
+  --rg-bg:          #f7f7f7;
+  --rg-error:       #d93025;
+  --rg-ok:          #2e9e5b;
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body.rg-body {
+  margin: 0;
+  font-family: 'Open Sans', sans-serif;
+  background: var(--rg-bg);
+  color: var(--rg-body);
+}
+
+/* ---- Top bar ---- */
+
+.rg-topbar {
+  background: #fff;
+  border-bottom: 1px solid var(--rg-border);
+}
+
+.rg-topbar__inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.rg-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 1.35rem;
+  color: var(--rg-heading);
+  text-decoration: none;
+}
+
+.rg-logo svg { width: 38px; height: 38px; }
+.rg-logo .co { color: var(--rg-accent); }
+
+.rg-topbar__link {
+  font-size: 0.88rem;
+  color: var(--rg-body);
+}
+
+.rg-link {
+  color: var(--rg-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.rg-link:hover {
+  color: var(--rg-accent-dark);
+  text-decoration: underline;
+}
+
+/* ---- Main layout ---- */
+
+.rg-main {
+  padding: 56px 24px 72px;
+}
+
+.rg-wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(22, 28, 39, 0.1);
+}
+
+/* ---- Left info panel ---- */
+
+.rg-aside {
+  background: var(--rg-navy);
+  color: #d5d9e0;
+  padding: 48px 40px;
+  display: flex;
+  flex-direction: column;
+  border-top: 4px solid var(--rg-accent);
+}
+
+.rg-aside__eyebrow {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.rg-aside__eyebrow span { color: var(--rg-accent); }
+
+.rg-aside__title {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 1.9rem;
+  line-height: 1.25;
+  color: #fff;
+  margin: 0 0 16px;
+}
+
+.rg-aside__text {
+  font-size: 0.92rem;
+  line-height: 1.7;
+  margin: 0 0 28px;
+}
+
+.rg-perks {
+  list-style: none;
+  margin: 0 0 auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rg-perks li {
+  display: flex;
+  gap: 12px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.rg-perks i {
+  color: var(--rg-accent);
+  font-size: 1.05rem;
+  margin-top: 3px;
+}
+
+.rg-aside__contact {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  font-size: 0.85rem;
+}
+
+.rg-aside__contact a {
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.rg-aside__contact a:hover { color: var(--rg-accent); }
+
+/* ---- Form panel ---- */
+
+.rg-panel {
+  padding: 48px 48px 40px;
+}
+
+.rg-head { margin-bottom: 26px; }
+
+.rg-head__title {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 1.9rem;
+  color: var(--rg-heading);
+  margin: 0 0 6px;
+}
+
+.rg-head__sub {
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.rg-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 20px;
+}
+
+.rg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rg-field[hidden] { display: none; }
+
+.rg-field--full { grid-column: 1 / -1; }
+
+.rg-label {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--rg-heading);
+}
+
+/* Account type cards */
+
+.rg-types {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rg-type { position: relative; }
+
+.rg-type input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+}
+
+.rg-type__box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--rg-border);
+  border-radius: 8px;
+  background: var(--rg-bg);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.rg-type__box i {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--rg-accent);
+  font-size: 0.9rem;
+}
+
+.rg-type__name {
+  display: block;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--rg-heading);
+}
+
+.rg-type__hint {
+  display: block;
+  font-size: 0.75rem;
+}
+
+.rg-type input:checked + .rg-type__box {
+  border-color: var(--rg-accent);
+  background: var(--rg-accent-soft);
+}
+
+.rg-type input:focus-visible + .rg-type__box {
+  outline: 3px solid rgba(246, 140, 31, 0.4);
+  outline-offset: 2px;
+}
+
+/* Inputs */
+
+.rg-input-wrap { position: relative; }
+
+.rg-input-wrap > .rg-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: var(--rg-body);
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+
+.rg-input,
+.rg-select {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px 0 40px;
+  border: 1px solid var(--rg-border);
+  border-radius: 6px;
+  background: var(--rg-bg);
+  font-family: 'Open Sans', sans-serif;
+  font-size: 0.92rem;
+  color: var(--rg-heading);
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rg-input--pw { padding-right: 44px; }
+
+.rg-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b7280' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+.rg-input::placeholder { color: #9ca3af; }
+
+.rg-input:focus,
+.rg-select:focus {
+  outline: none;
+  border-color: var(--rg-accent);
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(246, 140, 31, 0.15);
+}
+
+.rg-input.is-invalid,
+.rg-select.is-invalid { border-color: var(--rg-error); }
+
+.rg-toggle-pw {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--rg-body);
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.rg-toggle-pw:hover,
+.rg-toggle-pw:focus-visible {
+  color: var(--rg-accent);
+  outline: none;
+}
+
+.rg-error {
+  min-height: 1em;
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--rg-error);
+}
+
+.rg-notice {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid #a7dfbd;
+  border-radius: 6px;
+  background: #f0fff5;
+  color: #176b3a;
+  font-size: 0.86rem;
+}
+
+.rg-validation-alert {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid #f3b7b2;
+  border-radius: 6px;
+  background: #fff6f5;
+  color: #b42318;
+  font-size: 0.86rem;
+}
+
+/* Password strength */
+
+.rg-meter {
+  height: 4px;
+  border-radius: 4px;
+  background: var(--rg-border);
+  overflow: hidden;
+}
+
+.rg-meter__bar {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--rg-error);
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.rg-meter__text {
+  font-size: 0.75rem;
+  min-height: 1em;
+}
+
+/* Terms */
+
+.rg-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.rg-check input {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  accent-color: var(--rg-accent);
+  cursor: pointer;
+}
+
+/* Submit */
+
+.rg-submit {
+  height: 50px;
+  border: 0;
+  border-radius: 50px;
+  background: var(--rg-accent);
+  color: #fff;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.rg-submit:hover { background: var(--rg-accent-dark); }
+.rg-submit:active { transform: scale(0.98); }
+
+.rg-submit:focus-visible {
+  outline: 3px solid rgba(246, 140, 31, 0.4);
+  outline-offset: 2px;
+}
+
+.rg-submit:disabled { opacity: 0.7; cursor: wait; }
+
+.rg-foot {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: 0.88rem;
+  margin: 4px 0 0;
+}
+
+/* Success state */
+
+.rg-success {
+  display: none;
+  text-align: center;
+  padding: 40px 0;
+}
+
+.rg-success.is-visible { display: block; }
+
+.rg-success i {
+  font-size: 3rem;
+  color: var(--rg-ok);
+  margin-bottom: 16px;
+}
+
+.rg-success h2 {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 1.7rem;
+  color: var(--rg-heading);
+  margin: 0 0 8px;
+}
+
+.rg-success p { margin: 0 0 22px; }
+
+.rg-success .rg-submit {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 32px;
+  text-decoration: none;
+}
+
+/* ---- Responsive ---- */
+
+@media (max-width: 900px) {
+  .rg-wrap { grid-template-columns: 1fr; }
+  .rg-aside { padding: 36px 28px; }
+  .rg-panel { padding: 36px 28px 32px; }
+}
+
+@media (max-width: 560px) {
+  .rg-main { padding: 28px 14px 48px; }
+  .rg-form { grid-template-columns: 1fr; }
+  .rg-types { grid-template-columns: 1fr; }
+  .rg-topbar__link { display: none; }
+  .rg-head__title,
+  .rg-aside__title { font-size: 1.6rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

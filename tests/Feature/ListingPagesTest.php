@@ -1,0 +1,60 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ListingPagesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_job_listing_page_renders_jobs_and_assets(): void
+    {
+        $employer = User::factory()->create([
+            'role' => 'employer',
+            'company_name' => 'Example Hiring Company',
+        ]);
+        $employer->jobPostings()->create([
+            'title' => 'Bricklayer Mason',
+            'description' => 'Build and repair brick structures.',
+            'location' => 'Serbia',
+            'category' => 'Construction Jobs',
+            'salary' => '€900 / month',
+            'employment_type' => 'full_time',
+        ]);
+
+        $this->get(route('jobs.index'))
+            ->assertOk()
+            ->assertViewIs('joblist')
+            ->assertSee('Bricklayer Mason')
+            ->assertSee('€900 / month')
+            ->assertSee('Example Hiring Company')
+            ->assertSee('job-list.css')
+            ->assertSee('Download .csv');
+    }
+
+    public function test_employer_listing_shows_employers_without_exposing_other_accounts(): void
+    {
+        User::factory()->create([
+            'role' => 'employer',
+            'company_name' => 'Example Hiring Company',
+            'country' => 'Romania',
+        ]);
+        $candidate = User::factory()->create([
+            'role' => 'candidate',
+            'company_name' => 'Private Candidate Company',
+        ]);
+
+        $this->get(route('employers.index'))
+            ->assertOk()
+            ->assertViewIs('employerlist')
+            ->assertSee('Example Hiring Company')
+            ->assertSee('Romania')
+            ->assertDontSee('Private Candidate Company')
+            ->assertDontSee($candidate->email)
+            ->assertSee('employee-list.css')
+            ->assertSee('Search employers');
+    }
+}

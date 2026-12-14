@@ -15,7 +15,7 @@
       <div class="ft-col ft-col--brand">
 
         <!-- Logo: speed-lines + clock circle + HireAisa Workforce text -->
-        <a href="#" class="ft-logo" aria-label="HireAisa Workforce home">
+        <a href="{{ route('index') }}" class="ft-logo" aria-label="HireAisa Workforce home">
           <svg class="ft-logo__icon" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <!-- Speed lines -->
             <line x1="0"  y1="15" x2="11" y2="15" stroke="#f68c1f" stroke-width="2.5" stroke-linecap="round"/>
@@ -313,6 +313,8 @@
   var dotsWrap  = document.getElementById('sliderDots');
   var section   = document.getElementById('overseas');
 
+  if (!track || !prevBtn || !nextBtn || !dotsWrap || !section) return;
+
   var cards     = Array.from(track.querySelectorAll('.country-card'));
   var total     = cards.length;
 
@@ -515,6 +517,9 @@
   var btt       = document.getElementById('backToTop');
   var current   = 0;
   var autoTimer = null;
+  var section   = document.getElementById('recruitment-process');
+
+  if (!steps.length || !section || !btt) return;
 
   /* ── Activate a step ── */
   function activate(idx) {
@@ -564,7 +569,6 @@
   }
 
   /* ── Pause on hover ── */
-  var section = document.getElementById('recruitment-process');
   section.addEventListener('mouseenter', function () { clearInterval(autoTimer); });
   section.addEventListener('mouseleave', function () { startAuto(); });
 
@@ -776,6 +780,7 @@ function handleSubscribe(e) {
 <script>
 "use strict";
 
+if (document.getElementById("employeeList")) {
 
 /* =========================================================
    EMPLOYEE DATA
@@ -2165,6 +2170,7 @@ sortEmployees();
 
 render();
 
+}
 </script>
 </body>
 </html>

@@ -3,7 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HireAisa Workforce</title>
+  <title>
+    @if (request()->routeIs('jobs.index'))
+      Job Listings | HireAisa Workforce
+    @elseif (request()->routeIs('employers.index'))
+      Employer Listing | HireAisa Workforce
+    @else
+      HireAisa Workforce
+    @endif
+  </title>
 
   <!--
     FONTS
@@ -19,25 +27,31 @@
     The original template ships a Flaticon custom webfont for the step icons.
     Swap "fa-solid fa-*" with your Flaticon class names if you have them.
   -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+  integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
 
   <!-- SECTION STYLES -->
-  <link rel="stylesheet" href="{{ asset('public/css/hero-section.css') }}" />
-  <link rel="stylesheet" href="{{ asset('public/css/how-it-works.css') }}" />
-  <link rel="stylesheet" href="{{ asset('public/css/who-we-are.css') }}" />
-  <link rel="stylesheet" href="{{ asset('public/css/what-we-serve.css') }}" />
-  <link rel="stylesheet" href="{{ asset('public/css/country-section.css') }}" />
-  <link rel="stylesheet" href="{{ asset('public/css/we-serve-overseas.css') }}" />
-  <link rel="stylesheet" href="{{ asset('public/css/recruitement-process.css') }}" />
-  <link rel="stylesheet" href="{{ asset('public/css/operation-process.css') }}" />
-  <link rel="stylesheet" href="{{ asset('public/css/way-of-presenting.css') }}" />
-  <link rel="stylesheet" href="{{ asset('public/css/sectors-section.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/hero-section.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/how-it-works.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/who-we-are.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/what-we-serve.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/country-section.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/we-serve-overseas.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/recruitement-process.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/operation-process.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/way-of-presenting.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/sectors-section.css') }}" />
 
   <!-- Lottie Web player — renders the animated globe -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
-  <link rel="stylesheet" href="{{ asset('public/css/contact-foreign.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/contact-foreign.css') }}" />
 
-  <link rel="stylesheet" href="{{ asset('public/css/footer.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/footer.css') }}" />
+  @if (request()->routeIs('jobs.index'))
+    <link rel="stylesheet" href="{{ asset('css/job-list.css') }}" />
+  @elseif (request()->routeIs('employers.index'))
+    <link rel="stylesheet" href="{{ asset('css/employee-list.css') }}" />
+  @endif
 
   <style>
     /* Preloader */
@@ -289,7 +303,7 @@
   <div class="hc-header__inner">
 
     <!-- Logo -->
-    <a href="#" class="hc-logo" aria-label="HireAisa Workforce home">
+    <a href="{{ route('index') }}" class="hc-logo" aria-label="HireAisa Workforce home">
       <!-- Clock icon with speed lines — inline SVG replicates the template logo -->
       <div class="hc-logo__icon" aria-hidden="true">
         <svg viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -314,7 +328,7 @@
       <ul class="hc-nav__list">
 
         <li class="hc-nav__item hc-nav__item--active">
-          <a href="index.html" class="hc-nav__link">
+          <a href="{{ route('index') }}" class="hc-nav__link">
             Home <i class="fa-solid fa-chevron-down chevron" aria-hidden="true"></i>
           </a>
           <ul class="hc-dropdown">
@@ -341,7 +355,7 @@
             Jobs <i class="fa-solid fa-chevron-down chevron" aria-hidden="true"></i>
           </a>
           <ul class="hc-dropdown">
-            <li><a href="joblist.html">Job Listing</a></li>
+            <li><a href="{{ route('jobs.index') }}">Job Listing</a></li>
             <!--<li><a href="#">Job Grid</a></li>-->
             <!--<li><a href="#">Job Detail</a></li>-->
             <!--<li><a href="#">Apply for Job</a></li>-->
@@ -353,7 +367,7 @@
             Employers <i class="fa-solid fa-chevron-down chevron" aria-hidden="true"></i>
           </a>
           <ul class="hc-dropdown">
-            <li><a href="employeelist.html">Employer Listing</a></li>
+            <li><a href="{{ route('employers.index') }}">Employer Listing</a></li>
             <!--<li><a href="#">Employer Profile</a></li>-->
             <!--<li><a href="#">Post a Job</a></li>-->
           </ul>
@@ -383,16 +397,24 @@
       </ul>
     </nav>
 
-    <!-- Auth button — matches screenshot: outlined pill "👤 Sign Up / 🔒 Login" -->
-    <!--<div class="hc-header__auth">-->
-    <!--  <a href="#" class="hc-auth-btn">-->
-    <!--    <i class="fa-regular fa-user" aria-hidden="true"></i>-->
-    <!--    Sign Up-->
-    <!--    <span class="auth-sep">/</span>-->
-    <!--    <i class="fa-solid fa-lock" aria-hidden="true"></i>-->
-    <!--    Login-->
-    <!--  </a>-->
-    <!--</div>-->
+    <div class="hc-header__auth">
+      @auth
+        <span>{{ auth()->user()->name }} ({{ ucfirst(auth()->user()->role) }})</span>
+        @if (auth()->user()->role === 'admin')
+          <a href="{{ route('admin.register') }}" class="hc-auth-btn">Add Admin</a>
+        @endif
+        <form method="POST" action="{{ route('logout') }}">
+          @csrf
+          <button type="submit" class="hc-auth-btn">Log out</button>
+        </form>
+      @else
+        <a href="{{ route('login') }}" class="hc-auth-btn">
+          <i class="fa-solid fa-lock" aria-hidden="true"></i>
+          Login
+        </a>
+        <a href="{{ route('register') }}" class="hc-auth-btn">Register</a>
+      @endauth
+    </div>
 
     <!-- Mobile hamburger (shown via CSS at ≤992px) -->
     <button class="hc-hamburger" id="hamburger" aria-label="Toggle navigation" aria-expanded="false">

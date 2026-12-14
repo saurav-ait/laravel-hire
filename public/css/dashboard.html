@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard – HireAisa Workforce</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link rel="stylesheet" href="dashboard.css" />
+</head>
+<body class="db-body">
+
+<!-- ============================================================
+     SIDEBAR
+============================================================ -->
+<aside class="db-sidebar" id="dbSidebar" aria-label="Dashboard navigation">
+
+  <a href="index.html" class="db-brand" aria-label="HireAisa Workforce home">
+    <svg viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <line x1="0" y1="14" x2="10" y2="14" stroke="#f68c1f" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="2" y1="19" x2="9"  y2="19" stroke="#f68c1f" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="0" y1="24" x2="10" y2="24" stroke="#f68c1f" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="24" cy="19" r="12" fill="#f68c1f"/>
+      <circle cx="24" cy="19" r="9"  fill="#161c27"/>
+      <line x1="24" y1="19" x2="24" y2="13" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="24" y1="19" x2="29" y2="21" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="24" cy="19" r="1.2" fill="#fff"/>
+    </svg>
+    <span>Hire<span class="co">Asia</span></span>
+  </a>
+
+  <nav class="db-nav">
+    <span class="db-nav__label">Main</span>
+    <ul class="db-nav__list">
+      <li><a href="#" class="db-nav__link is-active"><i class="fa-solid fa-chart-pie"></i> Overview</a></li>
+      <li><a href="#" class="db-nav__link"><i class="fa-solid fa-users"></i> Candidates <span class="db-nav__badge">128</span></a></li>
+      <li><a href="#" class="db-nav__link"><i class="fa-regular fa-building"></i> Employers</a></li>
+      <li><a href="#" class="db-nav__link"><i class="fa-solid fa-briefcase"></i> Job Orders <span class="db-nav__badge">14</span></a></li>
+    </ul>
+
+    <span class="db-nav__label">Process</span>
+    <ul class="db-nav__list">
+      <li><a href="#" class="db-nav__link"><i class="fa-solid fa-passport"></i> Visa Tracking</a></li>
+      <li><a href="#" class="db-nav__link"><i class="fa-regular fa-file-lines"></i> Documents</a></li>
+      <li><a href="#" class="db-nav__link"><i class="fa-solid fa-plane-arrival"></i> Arrivals</a></li>
+      <li><a href="#" class="db-nav__link"><i class="fa-solid fa-video"></i> Candidate Videos</a></li>
+    </ul>
+
+    <span class="db-nav__label">Account</span>
+    <ul class="db-nav__list">
+      <li><a href="#" class="db-nav__link"><i class="fa-regular fa-comments"></i> Messages <span class="db-nav__badge">5</span></a></li>
+      <li><a href="#" class="db-nav__link"><i class="fa-solid fa-chart-line"></i> Reports</a></li>
+      <li><a href="#" class="db-nav__link"><i class="fa-solid fa-gear"></i> Settings</a></li>
+    </ul>
+  </nav>
+
+  <div class="db-user">
+    <span class="db-avatar" aria-hidden="true">AD</span>
+    <div>
+      <span class="db-user__name">Admin</span>
+      <span class="db-user__role">Agency Manager</span>
+    </div>
+    <a href="index.html" class="db-user__logout" aria-label="Log out"><i class="fa-solid fa-right-from-bracket"></i></a>
+  </div>
+</aside>
+<div class="db-scrim" id="dbScrim"></div>
+
+
+<!-- ============================================================
+     MAIN
+============================================================ -->
+<div class="db-main">
+
+  <!-- Top bar -->
+  <header class="db-topbar">
+    <button type="button" class="db-menu-btn" id="dbMenuBtn" aria-label="Open menu" aria-expanded="false">
+      <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
+
+    <div class="db-search">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" id="dbSearch" placeholder="Search candidates, trade or country…" aria-label="Search candidates" />
+    </div>
+
+    <div class="db-topbar__actions">
+      <button type="button" class="db-icon-btn" aria-label="Notifications">
+        <i class="fa-regular fa-bell" aria-hidden="true"></i>
+        <span class="db-icon-btn__dot"></span>
+      </button>
+      <span class="db-avatar" aria-hidden="true">AD</span>
+    </div>
+  </header>
+
+
+  <main class="db-content">
+
+    <!-- Page heading -->
+    <div class="db-page-head">
+      <div>
+        <span class="db-eyebrow">Welcome <span>Back!</span></span>
+        <h1 class="db-title">Recruitment Overview</h1>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button type="button" class="db-btn db-btn--ghost"><i class="fa-solid fa-download" aria-hidden="true"></i> Export</button>
+        <button type="button" class="db-btn"><i class="fa-solid fa-plus" aria-hidden="true"></i> New Candidate</button>
+      </div>
+    </div>
+
+    <!-- ── Stat cards ── -->
+    <section class="db-stats" aria-label="Key figures">
+      <div class="db-card db-stat">
+        <span class="db-stat__icon"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
+        <div>
+          <span class="db-stat__label">Total Candidates</span>
+          <span class="db-stat__value">1,284</span>
+          <span class="db-stat__trend"><i class="fa-solid fa-arrow-up"></i> 12% this month</span>
+        </div>
+      </div>
+
+      <div class="db-card db-stat">
+        <span class="db-stat__icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>
+        <div>
+          <span class="db-stat__label">Open Job Orders</span>
+          <span class="db-stat__value">36</span>
+          <span class="db-stat__trend"><i class="fa-solid fa-arrow-up"></i> 4 new this week</span>
+        </div>
+      </div>
+
+      <div class="db-card db-stat">
+        <span class="db-stat__icon"><i class="fa-solid fa-passport" aria-hidden="true"></i></span>
+        <div>
+          <span class="db-stat__label">Visas In Progress</span>
+          <span class="db-stat__value">214</span>
+          <span class="db-stat__trend db-stat__trend--down"><i class="fa-solid fa-arrow-down"></i> 3% vs last month</span>
+        </div>
+      </div>
+
+      <div class="db-card db-stat">
+        <span class="db-stat__icon"><i class="fa-solid fa-plane-arrival" aria-hidden="true"></i></span>
+        <div>
+          <span class="db-stat__label">Workers Placed</span>
+          <span class="db-stat__value">562</span>
+          <span class="db-stat__trend"><i class="fa-solid fa-arrow-up"></i> 18% this quarter</span>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ── Pipeline: mirrors the 6-step "How We Work With You" process ── -->
+    <section class="db-card" aria-labelledby="pipeTitle">
+      <div class="db-card__head">
+        <h2 class="db-card__title" id="pipeTitle">Recruitment Pipeline</h2>
+        <a href="#" class="db-card__link">View all stages</a>
+      </div>
+
+      <ol class="db-pipeline">
+        <li class="db-pipe">
+          <span class="db-pipe__num">01</span>
+          <span class="db-pipe__name">Pre-selection</span>
+          <span class="db-pipe__count">320</span>
+          <span class="db-pipe__bar"><i style="width:100%"></i></span>
+        </li>
+        <li class="db-pipe">
+          <span class="db-pipe__num">02</span>
+          <span class="db-pipe__name">Visa Documents</span>
+          <span class="db-pipe__count">248</span>
+          <span class="db-pipe__bar"><i style="width:78%"></i></span>
+        </li>
+        <li class="db-pipe">
+          <span class="db-pipe__num">03</span>
+          <span class="db-pipe__name">Signing</span>
+          <span class="db-pipe__count">196</span>
+          <span class="db-pipe__bar"><i style="width:61%"></i></span>
+        </li>
+        <li class="db-pipe">
+          <span class="db-pipe__num">04</span>
+          <span class="db-pipe__name">Visa Applied</span>
+          <span class="db-pipe__count">214</span>
+          <span class="db-pipe__bar"><i style="width:67%"></i></span>
+        </li>
+        <li class="db-pipe">
+          <span class="db-pipe__num">05</span>
+          <span class="db-pipe__name">Monitoring</span>
+          <span class="db-pipe__count">142</span>
+          <span class="db-pipe__bar"><i style="width:44%"></i></span>
+        </li>
+        <li class="db-pipe">
+          <span class="db-pipe__num">06</span>
+          <span class="db-pipe__name">Flight &amp; Arrival</span>
+          <span class="db-pipe__count">68</span>
+          <span class="db-pipe__bar"><i style="width:21%"></i></span>
+        </li>
+      </ol>
+    </section>
+
+
+    <!-- ── Chart + sector demand ── -->
+    <div class="db-row db-row--2-1">
+
+      <section class="db-card" aria-labelledby="chartTitle">
+        <div class="db-card__head">
+          <h2 class="db-card__title" id="chartTitle">Monthly Placements</h2>
+          <select class="db-select" aria-label="Chart year">
+            <option>2026</option>
+            <option>2025</option>
+          </select>
+        </div>
+
+        <div class="db-chart" role="img" aria-label="Bar chart of workers placed per month">
+          <div class="db-chart__col"><span class="db-chart__val">28</span><span class="db-chart__bar" style="height:28%"></span></div>
+          <div class="db-chart__col"><span class="db-chart__val">35</span><span class="db-chart__bar" style="height:35%"></span></div>
+          <div class="db-chart__col"><span class="db-chart__val">42</span><span class="db-chart__bar" style="height:42%"></span></div>
+          <div class="db-chart__col"><span class="db-chart__val">38</span><span class="db-chart__bar" style="height:38%"></span></div>
+          <div class="db-chart__col"><span class="db-chart__val">51</span><span class="db-chart__bar" style="height:51%"></span></div>
+          <div class="db-chart__col"><span class="db-chart__val">47</span><span class="db-chart__bar" style="height:47%"></span></div>
+          <div class="db-chart__col"><span class="db-chart__val">58</span><span class="db-chart__bar" style="height:58%"></span></div>
+          <div class="db-chart__col"><span class="db-chart__val">63</span><span class="db-chart__bar" style="height:63%"></span></div>
+          <div class="db-chart__col"><span class="db-chart__val">55</span><span class="db-chart__bar" style="height:55%"></span></div>
+          <div class="db-chart__col"><span class="db-chart__val">71</span><span class="db-chart__bar" style="height:71%"></span></div>
+          <div class="db-chart__col"><span class="db-chart__val">66</span><span class="db-chart__bar" style="height:66%"></span></div>
+          <div class="db-chart__col"><span class="db-chart__val">78</span><span class="db-chart__bar is-current" style="height:78%"></span></div>
+        </div>
+        <div class="db-chart__labels" aria-hidden="true">
+          <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
+          <span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+        </div>
+      </section>
+
+      <section class="db-card" aria-labelledby="sectorTitle">
+        <div class="db-card__head">
+          <h2 class="db-card__title" id="sectorTitle">Top Sectors</h2>
+          <a href="#" class="db-card__link">Details</a>
+        </div>
+
+        <ul class="db-sectors">
+          <li>
+            <div class="db-sector__row"><span class="db-sector__name">Construction</span><span>34%</span></div>
+            <span class="db-sector__track"><i style="width:34%"></i></span>
+          </li>
+          <li>
+            <div class="db-sector__row"><span class="db-sector__name">Transport</span><span>22%</span></div>
+            <span class="db-sector__track"><i style="width:22%"></i></span>
+          </li>
+          <li>
+            <div class="db-sector__row"><span class="db-sector__name">Production</span><span>18%</span></div>
+            <span class="db-sector__track"><i style="width:18%"></i></span>
+          </li>
+          <li>
+            <div class="db-sector__row"><span class="db-sector__name">Hotels &amp; Restaurants</span><span>14%</span></div>
+            <span class="db-sector__track"><i style="width:14%"></i></span>
+          </li>
+          <li>
+            <div class="db-sector__row"><span class="db-sector__name">Warehouse &amp; Logistics</span><span>12%</span></div>
+            <span class="db-sector__track"><i style="width:12%"></i></span>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+
+    <!-- ── Candidates table + activity ── -->
+    <div class="db-row db-row--3-2">
+
+      <section class="db-card" aria-labelledby="candTitle">
+        <div class="db-card__head">
+          <h2 class="db-card__title" id="candTitle">Recent Candidates</h2>
+          <a href="#" class="db-card__link">View all</a>
+        </div>
+
+        <div class="db-table-wrap">
+          <table class="db-table" id="dbTable">
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th>Trade</th>
+                <th>Country</th>
+                <th>Stage</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="db-person"><span class="db-avatar">RK</span><div><span class="db-person__name">Rahim Khan</span><span class="db-person__sub">ID #HW-1042</span></div></div></td>
+                <td>Bricklayer</td>
+                <td>Bangladesh</td>
+                <td>Visa Applied</td>
+                <td><span class="db-badge db-badge--info">In Progress</span></td>
+              </tr>
+              <tr>
+                <td><div class="db-person"><span class="db-avatar">MH</span><div><span class="db-person__name">Mahmud Hasan</span><span class="db-person__sub">ID #HW-1041</span></div></div></td>
+                <td>Truck Driver</td>
+                <td>Bangladesh</td>
+                <td>Flight &amp; Arrival</td>
+                <td><span class="db-badge db-badge--ok">Approved</span></td>
+              </tr>
+              <tr>
+                <td><div class="db-person"><span class="db-avatar">SP</span><div><span class="db-person__name">Sunil Perera</span><span class="db-person__sub">ID #HW-1039</span></div></div></td>
+                <td>Cook</td>
+                <td>Sri Lanka</td>
+                <td>Pre-selection</td>
+                <td><span class="db-badge db-badge--warn">Pending</span></td>
+              </tr>
+              <tr>
+                <td><div class="db-person"><span class="db-avatar">AT</span><div><span class="db-person__name">Anil Thapa</span><span class="db-person__sub">ID #HW-1036</span></div></div></td>
+                <td>Warehouse Worker</td>
+                <td>Nepal</td>
+                <td>Signing</td>
+                <td><span class="db-badge db-badge--info">In Progress</span></td>
+              </tr>
+              <tr>
+                <td><div class="db-person"><span class="db-avatar">JD</span><div><span class="db-person__name">Jose Dela Cruz</span><span class="db-person__sub">ID #HW-1033</span></div></div></td>
+                <td>Baker</td>
+                <td>Philippines</td>
+                <td>Visa Documents</td>
+                <td><span class="db-badge db-badge--bad">Missing Docs</span></td>
+              </tr>
+              <tr>
+                <td><div class="db-person"><span class="db-avatar">VN</span><div><span class="db-person__name">Nguyen Van An</span><span class="db-person__sub">ID #HW-1030</span></div></div></td>
+                <td>Seamstress</td>
+                <td>Vietnam</td>
+                <td>Monitoring</td>
+                <td><span class="db-badge db-badge--info">In Progress</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="db-empty" id="dbEmpty">No candidates match your search.</p>
+      </section>
+
+      <section class="db-card" aria-labelledby="actTitle">
+        <div class="db-card__head">
+          <h2 class="db-card__title" id="actTitle">Recent Activity</h2>
+        </div>
+
+        <ul class="db-feed">
+          <li class="db-feed__item">
+            <span class="db-feed__icon"><i class="fa-solid fa-plane-arrival" aria-hidden="true"></i></span>
+            <div>
+              <p class="db-feed__text"><strong>Mahmud Hasan</strong> arrived in Serbia and was met by the employer.</p>
+              <span class="db-feed__time">12 minutes ago</span>
+            </div>
+          </li>
+          <li class="db-feed__item">
+            <span class="db-feed__icon"><i class="fa-solid fa-passport" aria-hidden="true"></i></span>
+            <div>
+              <p class="db-feed__text">Work visa approved for <strong>8 candidates</strong> on the eVisa portal.</p>
+              <span class="db-feed__time">1 hour ago</span>
+            </div>
+          </li>
+          <li class="db-feed__item">
+            <span class="db-feed__icon"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></span>
+            <div>
+              <p class="db-feed__text">Contracts signed by <strong>BuildPro d.o.o.</strong> for 12 workers.</p>
+              <span class="db-feed__time">3 hours ago</span>
+            </div>
+          </li>
+          <li class="db-feed__item">
+            <span class="db-feed__icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>
+            <div>
+              <p class="db-feed__text">New job order: <strong>10 Welders</strong> from a Romanian employer.</p>
+              <span class="db-feed__time">Yesterday</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+  </main>
+</div>
+
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── Mobile sidebar ── */
+  var sidebar = document.getElementById('dbSidebar');
+  var scrim   = document.getElementById('dbScrim');
+  var menuBtn = document.getElementById('dbMenuBtn');
+
+  function setSidebar(open) {
+    sidebar.classList.toggle('is-open', open);
+    scrim.classList.toggle('is-visible', open);
+    menuBtn.setAttribute('aria-expanded', open);
+  }
+
+  menuBtn.addEventListener('click', function () {
+    setSidebar(!sidebar.classList.contains('is-open'));
+  });
+  scrim.addEventListener('click', function () { setSidebar(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') setSidebar(false);
+  });
+
+  /* ── Live search filter for the candidates table ── */
+  var search = document.getElementById('dbSearch');
+  var rows   = document.querySelectorAll('#dbTable tbody tr');
+  var empty  = document.getElementById('dbEmpty');
+
+  search.addEventListener('input', function () {
+    var q = search.value.trim().toLowerCase();
+    var shown = 0;
+    rows.forEach(function (row) {
+      var match = row.textContent.toLowerCase().indexOf(q) !== -1;
+      row.style.display = match ? '' : 'none';
+      if (match) shown++;
+    });
+    empty.classList.toggle('is-visible', shown === 0);
+  });
+})();
+</script>
+
+</body>
+</html>
