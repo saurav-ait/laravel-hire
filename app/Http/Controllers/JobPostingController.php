@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Country;
 use App\Models\JobPosting;
+use App\Models\Passport;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,6 +36,7 @@ class JobPostingController extends Controller
                 'candidateCount' => User::where('role', 'candidate')->count(),
                 'employerCount' => User::where('role', 'employer')->count(),
                 'jobCount' => $jobPostings->count(),
+                'passportCount' => Passport::count(),
             ];
         }
 
@@ -49,6 +51,29 @@ class JobPostingController extends Controller
         $user->jobPostings()->create($this->validatedPosting($request));
 
         return to_route('dashboard.jobs.index')->with('status', 'Job posting created.');
+    }
+
+    public function edit(Request $request, JobPosting $jobPosting): View
+    {
+        $user = $this->authenticatedUser($request);
+        $this->authorizePosting($user, $jobPosting);
+
+        $viewData = [
+            'jobPosting' => $jobPosting,
+            'user' => $user,
+            'countries' => Country::query()->where('status', Country::ACTIVE)->orderBy('name')->get(),
+        ];
+
+        if ($user->role === 'admin') {
+            $viewData += [
+                'candidateCount' => User::where('role', 'candidate')->count(),
+                'employerCount' => User::where('role', 'employer')->count(),
+                'jobCount' => JobPosting::count(),
+                'passportCount' => Passport::count(),
+            ];
+        }
+
+        return view('dashboard.jobs.edit', $viewData);
     }
 
     public function update(Request $request, JobPosting $jobPosting): RedirectResponse

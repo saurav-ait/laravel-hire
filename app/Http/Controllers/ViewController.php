@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Country;
 use App\Models\JobPosting;
+use App\Models\Passport;
 use App\Models\User;
+use Illuminate\Http\Request;
 
 class ViewController extends Controller
 {
@@ -70,5 +73,42 @@ class ViewController extends Controller
         $countries = $employers->pluck('country')->filter()->unique()->sort()->values();
 
         return view('employerlist', compact('employers', 'countries'));
+    }
+
+    public function candidatelist(Request $request)
+    {
+        $candidates = Passport::query()
+            ->select(['id', 'familyname', 'givenname', 'occupation', 'nationality', 'country_id'])
+            ->with(['country:id,name', 'interestedJobTypes'])
+            ->where('is_public', true)
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $term = '%'.$request->string('search')->trim().'%';
+                $query->where(function ($query) use ($term) {
+                    $query->where('familyname', 'like', $term)
+                        ->orWhere('givenname', 'like', $term)
+                        ->orWhere('occupation', 'like', $term)
+                        ->orWhere('nationality', 'like', $term);
+                });
+            })
+            ->when($request->filled('country'), fn ($query) => $query->where('country_id', $request->input('country')))
+            ->when(
+                in_array($request->input('job_type'), JobPosting::CATEGORIES, true),
+                fn ($query) => $query->whereHas('interestedJobTypes', fn ($query) => $query->where('job_type', $request->input('job_type')))
+            )
+            ->orderBy('familyname')
+            ->orderBy('givenname')
+            ->paginate(12)
+            ->withQueryString();
+
+        $countries = Country::query()
+            ->whereIn('id', Passport::query()->where('is_public', true)->whereNotNull('country_id')->select('country_id'))
+            ->orderBy('name')
+            ->get();
+
+        return view('candidatelist', [
+            'candidates' => $candidates,
+            'countries' => $countries,
+            'jobTypes' => JobPosting::CATEGORIES,
+        ]);
     }
 }

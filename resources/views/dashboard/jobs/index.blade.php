@@ -152,7 +152,6 @@
           </thead>
           <tbody>
             @forelse ($jobPostings as $jobPosting)
-              @php($editing = old('form_type') === 'edit' && (int) old('job_posting_id') === $jobPosting->id)
               <tr>
                 <td>
                   <strong>{{ $jobPosting->title }}</strong><br>
@@ -167,73 +166,7 @@
                 <td><span class="db-job-status db-job-status--{{ $jobPosting->status }}">{{ ucfirst($jobPosting->status) }}</span></td>
                 <td>{{ $jobPosting->created_at->format('M d, Y') }}</td>
                 <td>
-                  <details class="db-job-edit" @if ($editing) open @endif>
-                    <summary class="db-btn db-btn--ghost">Edit</summary>
-                    <form method="POST" action="{{ route('dashboard.jobs.update', $jobPosting) }}" class="db-job-form db-job-form--edit">
-                      @csrf
-                      @method('PATCH')
-                      <input type="hidden" name="form_type" value="edit">
-                      <input type="hidden" name="job_posting_id" value="{{ $jobPosting->id }}">
-                      <label>
-                        <span>Name</span>
-                        <input name="title" value="{{ $editing ? old('title', $jobPosting->title) : $jobPosting->title }}" required maxlength="255">
-                      </label>
-                      <label>
-                        <span>Country</span>
-                        @php($selectedLocation = $editing ? old('location', $jobPosting->location) : $jobPosting->location)
-                        <select name="location" required>
-                          @if (! $countries->contains('name', $jobPosting->location))
-                            <option value="{{ $jobPosting->location }}" @selected($selectedLocation === $jobPosting->location)>{{ $jobPosting->location }} (inactive or unavailable)</option>
-                          @endif
-                          @foreach ($countries as $country)
-                            <option value="{{ $country->name }}" @selected($selectedLocation === $country->name)>{{ $country->name }}</option>
-                          @endforeach
-                        </select>
-                      </label>
-                      <label>
-                        <span>Job Type</span>
-                        <select name="category" required>
-                          @foreach (\App\Models\JobPosting::CATEGORIES as $category)
-                            <option value="{{ $category }}" @selected(($editing ? old('category', $jobPosting->category) : $jobPosting->category) === $category)>{{ $category }}</option>
-                          @endforeach
-                        </select>
-                      </label>
-                      <label>
-                        <span>Salary</span>
-                        @php($selectedCurrency = $editing ? old('salary_currency', $jobPosting->salary_currency ?? 'NONE') : ($jobPosting->salary_currency ?? 'NONE'))
-                        <div class="db-salary-input">
-                          <select name="salary_currency" aria-label="Salary currency" required>
-                            <option value="NONE" @selected($selectedCurrency === 'NONE')>No currency</option>
-                            @foreach (\App\Models\JobPosting::SALARY_CURRENCIES as $currencyCode => $currency)
-                              <option value="{{ $currencyCode }}" @selected($selectedCurrency === $currencyCode)>{{ $currencyCode }} ({{ $currency['symbol'] }})</option>
-                            @endforeach
-                          </select>
-                          <input name="salary" value="{{ $editing ? old('salary', $jobPosting->salary) : $jobPosting->salary }}" required maxlength="100" placeholder="e.g. 800–1,000 / month">
-                        </div>
-                      </label>
-                      <label>
-                        <span>Job Nature</span>
-                        <select name="employment_type" required>
-                          @foreach (['full_time' => 'Full time', 'part_time' => 'Part time', 'contract' => 'Contract'] as $value => $label)
-                            <option value="{{ $value }}" @selected(($editing ? old('employment_type', $jobPosting->employment_type) : $jobPosting->employment_type) === $value)>{{ $label }}</option>
-                          @endforeach
-                        </select>
-                      </label>
-                      <label>
-                        <span>Status</span>
-                        <select name="status" required>
-                          @foreach (['active', 'closed'] as $status)
-                            <option value="{{ $status }}" @selected(($editing ? old('status', $jobPosting->status) : $jobPosting->status) === $status)>{{ ucfirst($status) }}</option>
-                          @endforeach
-                        </select>
-                      </label>
-                      <label class="db-job-form__wide">
-                        <span>Description</span>
-                        <textarea name="description" rows="5" required maxlength="5000">{{ $editing ? old('description', $jobPosting->description) : $jobPosting->description }}</textarea>
-                      </label>
-                      <button type="submit" class="db-btn">Save changes</button>
-                    </form>
-                  </details>
+                  <a href="{{ route('dashboard.jobs.edit', $jobPosting) }}" class="db-btn db-btn--ghost">Edit</a>
                   <form method="POST" action="{{ route('dashboard.jobs.destroy', $jobPosting) }}" class="db-job-delete" onsubmit="return confirm('Delete this job posting?')">
                     @csrf
                     @method('DELETE')

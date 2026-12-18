@@ -42,7 +42,16 @@ class JobPostingManagementTest extends TestCase
             ->assertSee('€ 800–1,000 / month')
             ->assertSee('Create Job')
             ->assertSee('Salary')
+            ->assertSee(route('dashboard.jobs.edit', $jobPosting))
             ->assertSee('id="jobCreateModal"', false);
+
+        $this->get(route('dashboard.jobs.edit', $jobPosting))
+            ->assertOk()
+            ->assertViewIs('dashboard.jobs.edit')
+            ->assertSee('Edit job posting')
+            ->assertSee('value="Construction Worker"', false)
+            ->assertSee('value="Serbia"', false)
+            ->assertSee('Save changes');
 
         $this->get(route('jobs.index'))
             ->assertOk()
@@ -138,6 +147,9 @@ class JobPostingManagementTest extends TestCase
             'employment_type' => 'contract',
             'status' => 'closed',
         ])->assertForbidden();
+
+        $this->get(route('dashboard.jobs.edit', $otherJob))
+            ->assertForbidden();
 
         $this->delete(route('dashboard.jobs.destroy', $otherJob))
             ->assertForbidden();

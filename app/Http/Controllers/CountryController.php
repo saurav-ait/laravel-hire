@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Country;
 use App\Models\JobPosting;
+use App\Models\Passport;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ class CountryController extends Controller
             'candidateCount' => User::where('role', 'candidate')->count(),
             'employerCount' => User::where('role', 'employer')->count(),
             'jobCount' => JobPosting::count(),
+            'passportCount' => Passport::count(),
         ]);
     }
 

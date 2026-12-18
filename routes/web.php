@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CountryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JobPostingController;
+use App\Http\Controllers\PassportController;
 use App\Http\Controllers\ViewController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [ViewController::class, 'index'])->name('index');
 Route::get('/jobs', [ViewController::class, 'joblist'])->name('jobs.index');
 Route::get('/employers', [ViewController::class, 'employerlist'])->name('employers.index');
+Route::get('/candidates', [ViewController::class, 'candidatelist'])->name('candidates.index');
 
 // Authentication routes
 Route::get('/login', [ViewController::class, 'login'])->name('login');
@@ -29,6 +31,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/countries', [CountryController::class, 'index'])->name('countries.index');
     Route::post('/countries', [CountryController::class, 'store'])->name('countries.store');
     Route::patch('/countries/{country}', [CountryController::class, 'update'])->name('countries.update');
+    Route::resource('passports', PassportController::class)->except(['destroy']);
+    Route::delete('/passports/{passport}', [PassportController::class, 'destroy'])->name('passports.destroy');
 });
 
 // Dashboard routes
@@ -36,6 +40,7 @@ Route::middleware(['auth'])->prefix('dashboard')->name('dashboard.')->group(func
     Route::get('/', [DashboardController::class, 'index'])->name('index');
     Route::get('/jobs', [JobPostingController::class, 'index'])->name('jobs.index');
     Route::post('/jobs', [JobPostingController::class, 'store'])->name('jobs.store');
+    Route::get('/jobs/{jobPosting}/edit', [JobPostingController::class, 'edit'])->name('jobs.edit');
     Route::patch('/jobs/{jobPosting}', [JobPostingController::class, 'update'])->name('jobs.update');
     Route::delete('/jobs/{jobPosting}', [JobPostingController::class, 'destroy'])->name('jobs.destroy');
 });

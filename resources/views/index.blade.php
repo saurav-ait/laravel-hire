@@ -1116,7 +1116,7 @@
           <div class="wop-cta-icon" aria-hidden="true">▶</div>
           <h3 class="wop-cta-title">View More Candidates</h3>
           <p class="wop-cta-text">Explore additional success stories, interviews, and verified worker presentations.</p>
-          <a class="wop-cta-btn" href="#contact-foreign">View More</a>
+          <a class="wop-cta-btn" href="{{ route('candidates.index') }}">View More</a>
         </div>
       </div>
 

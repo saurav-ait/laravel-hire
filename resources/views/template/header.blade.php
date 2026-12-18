@@ -8,6 +8,8 @@
       Job Listings | HireAisa Workforce
     @elseif (request()->routeIs('employers.index'))
       Employer Listing | HireAisa Workforce
+    @elseif (request()->routeIs('candidates.index'))
+      Candidate Listing | HireAisa Workforce
     @else
       HireAisa Workforce
     @endif
@@ -50,6 +52,8 @@
   @if (request()->routeIs('jobs.index'))
     <link rel="stylesheet" href="{{ asset('css/job-list.css') }}" />
   @elseif (request()->routeIs('employers.index'))
+    <link rel="stylesheet" href="{{ asset('css/employee-list.css') }}" />
+  @elseif (request()->routeIs('candidates.index'))
     <link rel="stylesheet" href="{{ asset('css/employee-list.css') }}" />
   @endif
 
@@ -378,7 +382,7 @@
             Candidates <i class="fa-solid fa-chevron-down chevron" aria-hidden="true"></i>
           </a>
           <ul class="hc-dropdown">
-            <li><a href="#">Candidate Listing</a></li>
+            <li><a href="{{ route('candidates.index') }}">Candidate Listing</a></li>
             <!--<li><a href="#">Candidate Profile</a></li>-->
             <!--<li><a href="#">Upload Resume</a></li>-->
           </ul>

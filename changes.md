@@ -33,3 +33,7 @@ Verification: 14 tests passed; Blade compilation and Pint checks passed.
 - Added selectable salary currencies and formatted currency symbols across dashboard and public job listings.
 - Added admin country management with active/inactive statuses and connected active countries to the job create/edit dropdowns.
 - Refined the dashboard job edit form with a responsive two-column layout and improved salary input sizing.
+- Added a dedicated job edit page and replaced the inline edit form with navigation to that page.
+- Added admin-only passport record CRUD with search, country filtering, validation, and dedicated create, edit, and detail pages.
+- Added a public Candidate Listing from admin-approved passport profiles, limited to name, occupation, nationality, and interested country.
+- Added passport candidate job-type interests, public display of selected interests, and a job-type filter for the candidate listing.

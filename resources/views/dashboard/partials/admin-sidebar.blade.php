@@ -34,6 +34,11 @@
           <i class="fa-solid fa-earth-americas" aria-hidden="true"></i> Countries
         </a>
       </li>
+      <li>
+        <a href="{{ route('admin.passports.index') }}" class="db-nav__link {{ $activeNav === 'passports' ? 'is-active' : '' }}" @if ($activeNav === 'passports') aria-current="page" @endif>
+          <i class="fa-solid fa-passport" aria-hidden="true"></i> Passports <span class="db-nav__badge">{{ $passportCount }}</span>
+        </a>
+      </li>
     </ul>
   </nav>
 
