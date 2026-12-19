@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -59,15 +60,17 @@ class PassportController extends Controller
         $validated = $this->validatedPassport($request);
         $jobTypes = $validated['job_types'] ?? [];
         $documents = $validated['documents'] ?? [];
+        $profilePhoto = $validated['profile_photo'] ?? null;
         $videoLinks = array_filter($validated['video_links'] ?? [], fn (?string $url) => filled($url));
-        unset($validated['job_types'], $validated['documents'], $validated['video_links']);
+        unset($validated['job_types'], $validated['documents'], $validated['profile_photo'], $validated['video_links']);
 
-        DB::transaction(function () use ($validated, $jobTypes, $documents, $videoLinks): void {
+        DB::transaction(function () use ($validated, $jobTypes, $documents, $profilePhoto, $videoLinks): void {
             $passport = Passport::create($validated);
             $passport->interestedJobTypes()->createMany(
                 array_map(fn (string $jobType) => ['job_type' => $jobType], $jobTypes)
             );
             $this->storePassportMedia($passport, $documents, $videoLinks);
+            $this->storeProfilePhoto($passport, $profilePhoto);
         });
 
         return to_route('admin.passports.index')->with('status', 'Passport created.');
@@ -102,17 +105,28 @@ class PassportController extends Controller
         $validated = $this->validatedPassport($request, $passport);
         $jobTypes = $validated['job_types'] ?? [];
         $documents = $validated['documents'] ?? [];
+        $profilePhoto = $validated['profile_photo'] ?? null;
         $videoLinks = array_filter($validated['video_links'] ?? [], fn (?string $url) => filled($url));
-        unset($validated['job_types'], $validated['documents'], $validated['video_links']);
+        unset($validated['job_types'], $validated['documents'], $validated['profile_photo'], $validated['video_links']);
 
-        DB::transaction(function () use ($passport, $validated, $jobTypes, $documents, $videoLinks): void {
+        $oldProfilePhotoPath = null;
+        DB::transaction(function () use ($passport, $validated, $jobTypes, $documents, $profilePhoto, $videoLinks, &$oldProfilePhotoPath): void {
             $passport->update($validated);
             $passport->interestedJobTypes()->delete();
             $passport->interestedJobTypes()->createMany(
                 array_map(fn (string $jobType) => ['job_type' => $jobType], $jobTypes)
             );
             $this->storePassportMedia($passport, $documents, $videoLinks);
+
+            if ($profilePhoto !== null) {
+                $oldProfilePhotoPath = $passport->profile_photo_path;
+                $this->storeProfilePhoto($passport, $profilePhoto);
+            }
         });
+
+        if ($oldProfilePhotoPath !== null && ! Storage::disk('local')->delete($oldProfilePhotoPath)) {
+            throw new RuntimeException('Unable to remove the previous passport profile photo from storage.');
+        }
 
         return to_route('admin.passports.index')->with('status', 'Passport updated.');
     }
@@ -120,6 +134,9 @@ class PassportController extends Controller
     public function destroy(Passport $passport): RedirectResponse
     {
         $filePaths = $passport->files()->pluck('path')->all();
+        if ($passport->profile_photo_path !== null) {
+            $filePaths[] = $passport->profile_photo_path;
+        }
         $passport->delete();
 
         if ($filePaths !== [] && ! Storage::disk('local')->delete($filePaths)) {
@@ -182,6 +199,7 @@ class PassportController extends Controller
             'documents.*' => ['array'],
             'documents.*.file' => ['nullable', 'file', 'max:10240', 'mimes:pdf,jpg,jpeg,png,doc,docx'],
             'documents.*.file_type' => ['required_with:documents.*.file', 'nullable', 'string', 'max:100'],
+            'profile_photo' => ['nullable', 'image', 'max:5120'],
             'video_links' => ['nullable', 'array', 'max:10'],
             'video_links.*' => ['nullable', 'url', 'max:2048'],
         ]);
@@ -193,6 +211,20 @@ class PassportController extends Controller
         $validated['is_public'] = $request->boolean('is_public');
 
         return $validated;
+    }
+
+    private function storeProfilePhoto(Passport $passport, ?UploadedFile $photo): void
+    {
+        if ($photo === null) {
+            return;
+        }
+
+        $path = $photo->store('passports/'.$passport->id.'/profile', 'local');
+        if ($path === false) {
+            throw new RuntimeException('Unable to store the passport profile photo.');
+        }
+
+        $passport->update(['profile_photo_path' => $path]);
     }
 
     private function storePassportMedia(Passport $passport, array $documents, array $videoLinks): void

@@ -6,7 +6,10 @@ use App\Models\Country;
 use App\Models\JobPosting;
 use App\Models\Passport;
 use App\Models\User;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ViewController extends Controller
 {
@@ -78,7 +81,7 @@ class ViewController extends Controller
     public function candidatelist(Request $request)
     {
         $candidates = Passport::query()
-            ->select(['id', 'familyname', 'givenname', 'occupation', 'nationality', 'country_id'])
+            ->select(['id', 'familyname', 'givenname', 'occupation', 'nationality', 'country_id', 'profile_photo_path'])
             ->with(['country:id,name', 'interestedJobTypes'])
             ->where('is_public', true)
             ->when($request->filled('search'), function ($query) use ($request) {
@@ -110,5 +113,16 @@ class ViewController extends Controller
             'countries' => $countries,
             'jobTypes' => JobPosting::CATEGORIES,
         ]);
+    }
+
+    public function candidatePhoto(Passport $passport): StreamedResponse
+    {
+        abort_unless($passport->is_public && $passport->profile_photo_path !== null, 404);
+
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($passport->profile_photo_path), 404);
+
+        return $disk->response($passport->profile_photo_path);
     }
 }

@@ -149,6 +149,8 @@ class PassportManagementTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.passports.store'), [
                 ...$this->passportPayload($country),
+                'is_public' => '1',
+                'profile_photo' => UploadedFile::fake()->image('candidate-photo.jpg'),
                 'documents' => [
                     ['file_type' => 'Passport scan', 'file' => UploadedFile::fake()->image('passport-scan.jpg')],
                 ],
@@ -158,7 +160,10 @@ class PassportManagementTest extends TestCase
 
         $passport = Passport::with(['files', 'videoLinks'])->firstOrFail();
         $file = $passport->files->firstOrFail();
+        $profilePhotoPath = $passport->profile_photo_path;
 
+        $this->assertNotNull($profilePhotoPath);
+        Storage::disk('local')->assertExists($profilePhotoPath);
         $this->assertDatabaseHas('passport_files', [
             'passport_id' => $passport->id,
             'file_type' => 'Passport scan',
@@ -178,6 +183,16 @@ class PassportManagementTest extends TestCase
         $this->get(route('admin.passports.files.download', [$passport, $file]))
             ->assertDownload('passport-scan.jpg');
 
+        $this->get(route('candidates.index'))
+            ->assertOk()
+            ->assertSee(route('candidates.photo', $passport), false);
+        $this->get(route('candidates.photo', $passport))
+            ->assertOk()
+            ->assertHeader('content-type', 'image/jpeg');
+        $passport->update(['is_public' => false]);
+        $this->get(route('candidates.photo', $passport))->assertNotFound();
+        $passport->update(['is_public' => true]);
+
         $employer = User::factory()->create(['role' => 'employer']);
         $this->actingAs($employer)
             ->get(route('admin.passports.files.download', [$passport, $file]))
@@ -188,6 +203,7 @@ class PassportManagementTest extends TestCase
             ->assertRedirect(route('admin.passports.index'));
 
         Storage::disk('local')->assertMissing($file->path);
+        Storage::disk('local')->assertMissing($profilePhotoPath);
         $this->assertDatabaseMissing('passport_files', ['id' => $file->id]);
         $this->assertDatabaseMissing('passport_video_links', ['passport_id' => $passport->id]);
     }

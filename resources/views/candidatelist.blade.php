@@ -4,7 +4,7 @@
     <header class="employer-directory-heading">
         <h1>Candidate Listing</h1>
         <p>Explore candidate profiles approved for public viewing.</p>
-        <p class="candidate-privacy-note">Only names, occupations, nationalities, interested countries, and selected job types are shown. Passport and contact details stay private.</p>
+        <p class="candidate-privacy-note">Only profile pictures, names, occupations, nationalities, interested countries, and selected job types are shown. Passport and contact details stay private.</p>
     </header>
 
     <form class="employer-search candidate-search" method="GET" action="{{ route('candidates.index') }}" role="search">
@@ -43,7 +43,13 @@
             @forelse ($candidates as $candidate)
                 @php($name = trim($candidate->familyname.' '.$candidate->givenname))
                 <article class="employee-card candidate-card">
-                    <div class="employee-photo candidate-mark" aria-hidden="true">{{ strtoupper(substr($name, 0, 1)) }}</div>
+                    @if ($candidate->profile_photo_path)
+                        <div class="employee-photo candidate-mark">
+                            <img src="{{ route('candidates.photo', $candidate) }}" alt="{{ $name }}" loading="lazy">
+                        </div>
+                    @else
+                        <div class="employee-photo candidate-mark" aria-hidden="true">{{ strtoupper(substr($name, 0, 1)) }}</div>
+                    @endif
                     <div class="employee-info">
                         <h3 class="employee-name">{{ $name }}</h3>
                         <div class="employee-meta">

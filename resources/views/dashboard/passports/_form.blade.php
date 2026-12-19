@@ -139,6 +139,11 @@
   <fieldset class="db-passport-fieldset">
     <legend>Passport files</legend>
     <p class="db-passport-help">Upload PDF, JPG, PNG, DOC, or DOCX files (up to 10 MB each). Files are stored privately.</p>
+    <label class="db-passport-profile-photo">
+      <span>First upload: candidate profile picture</span>
+      <input type="file" name="profile_photo" accept="image/*">
+      <small>Choose an image up to 5 MB. It is shown only when the candidate profile is public.</small>
+    </label>
     @php($documentRows = old('documents', [[]]))
     <div class="db-passport-media-list" id="passportDocuments">
       @foreach ($documentRows as $index => $documentRow)

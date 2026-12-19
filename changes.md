@@ -40,3 +40,4 @@ Verification: 14 tests passed; Blade compilation and Pint checks passed.
 - Added a disabled-by-default, admin- and token-protected temporary web migration runner for cPanel deployments.
 - Added admin-only passport file uploads with file-type labels, private per-passport storage, and protected downloads.
 - Added passport video-link management and display, with validation and storage cleanup when a passport is deleted.
+- Added a profile-picture upload for each passport and display it on public candidate cards; private candidate photos remain inaccessible.

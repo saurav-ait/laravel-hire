@@ -41,6 +41,7 @@ class Passport extends Model
         'email',
         'country_id',
         'is_public',
+        'profile_photo_path',
     ];
 
     protected function casts(): array

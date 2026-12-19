@@ -18,6 +18,7 @@ Route::get('/', [ViewController::class, 'index'])->name('index');
 Route::get('/jobs', [ViewController::class, 'joblist'])->name('jobs.index');
 Route::get('/employers', [ViewController::class, 'employerlist'])->name('employers.index');
 Route::get('/candidates', [ViewController::class, 'candidatelist'])->name('candidates.index');
+Route::get('/candidates/{passport}/photo', [ViewController::class, 'candidatePhoto'])->name('candidates.photo');
 
 // Authentication routes
 Route::get('/login', [ViewController::class, 'login'])->name('login');
