@@ -37,3 +37,6 @@ Verification: 14 tests passed; Blade compilation and Pint checks passed.
 - Added admin-only passport record CRUD with search, country filtering, validation, and dedicated create, edit, and detail pages.
 - Added a public Candidate Listing from admin-approved passport profiles, limited to name, occupation, nationality, and interested country.
 - Added passport candidate job-type interests, public display of selected interests, and a job-type filter for the candidate listing.
+- Added a disabled-by-default, admin- and token-protected temporary web migration runner for cPanel deployments.
+- Added admin-only passport file uploads with file-type labels, private per-passport storage, and protected downloads.
+- Added passport video-link management and display, with validation and storage cleanup when a passport is deleted.

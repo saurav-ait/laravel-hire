@@ -5,13 +5,18 @@ namespace App\Http\Controllers;
 use App\Models\Country;
 use App\Models\JobPosting;
 use App\Models\Passport;
+use App\Models\PassportFile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PassportController extends Controller
 {
@@ -53,13 +58,16 @@ class PassportController extends Controller
     {
         $validated = $this->validatedPassport($request);
         $jobTypes = $validated['job_types'] ?? [];
-        unset($validated['job_types']);
+        $documents = $validated['documents'] ?? [];
+        $videoLinks = array_filter($validated['video_links'] ?? [], fn (?string $url) => filled($url));
+        unset($validated['job_types'], $validated['documents'], $validated['video_links']);
 
-        DB::transaction(function () use ($validated, $jobTypes): void {
+        DB::transaction(function () use ($validated, $jobTypes, $documents, $videoLinks): void {
             $passport = Passport::create($validated);
             $passport->interestedJobTypes()->createMany(
                 array_map(fn (string $jobType) => ['job_type' => $jobType], $jobTypes)
             );
+            $this->storePassportMedia($passport, $documents, $videoLinks);
         });
 
         return to_route('admin.passports.index')->with('status', 'Passport created.');
@@ -68,7 +76,7 @@ class PassportController extends Controller
     public function show(Passport $passport): View
     {
         return view('dashboard.passports.show', [
-            'passport' => $passport->load('country', 'interestedJobTypes'),
+            'passport' => $passport->load('country', 'interestedJobTypes', 'files', 'videoLinks'),
             ...$this->sidebarCounts(),
         ]);
     }
@@ -93,14 +101,17 @@ class PassportController extends Controller
     {
         $validated = $this->validatedPassport($request, $passport);
         $jobTypes = $validated['job_types'] ?? [];
-        unset($validated['job_types']);
+        $documents = $validated['documents'] ?? [];
+        $videoLinks = array_filter($validated['video_links'] ?? [], fn (?string $url) => filled($url));
+        unset($validated['job_types'], $validated['documents'], $validated['video_links']);
 
-        DB::transaction(function () use ($passport, $validated, $jobTypes): void {
+        DB::transaction(function () use ($passport, $validated, $jobTypes, $documents, $videoLinks): void {
             $passport->update($validated);
             $passport->interestedJobTypes()->delete();
             $passport->interestedJobTypes()->createMany(
                 array_map(fn (string $jobType) => ['job_type' => $jobType], $jobTypes)
             );
+            $this->storePassportMedia($passport, $documents, $videoLinks);
         });
 
         return to_route('admin.passports.index')->with('status', 'Passport updated.');
@@ -108,9 +119,24 @@ class PassportController extends Controller
 
     public function destroy(Passport $passport): RedirectResponse
     {
+        $filePaths = $passport->files()->pluck('path')->all();
         $passport->delete();
 
+        if ($filePaths !== [] && ! Storage::disk('local')->delete($filePaths)) {
+            throw new RuntimeException('Unable to remove the passport files from storage.');
+        }
+
         return to_route('admin.passports.index')->with('status', 'Passport deleted.');
+    }
+
+    public function downloadFile(Passport $passport, PassportFile $file): StreamedResponse
+    {
+        abort_unless($file->passport_id === $passport->id, 404);
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+        abort_unless($disk->exists($file->path), 404);
+
+        return $disk->download($file->path, $file->original_name);
     }
 
     private function validatedPassport(Request $request, ?Passport $passport = null): array
@@ -152,6 +178,12 @@ class PassportController extends Controller
             'is_public' => ['sometimes', 'boolean'],
             'job_types' => ['nullable', 'array'],
             'job_types.*' => ['required', 'string', 'distinct', Rule::in(JobPosting::CATEGORIES)],
+            'documents' => ['nullable', 'array', 'max:10'],
+            'documents.*' => ['array'],
+            'documents.*.file' => ['nullable', 'file', 'max:10240', 'mimes:pdf,jpg,jpeg,png,doc,docx'],
+            'documents.*.file_type' => ['required_with:documents.*.file', 'nullable', 'string', 'max:100'],
+            'video_links' => ['nullable', 'array', 'max:10'],
+            'video_links.*' => ['nullable', 'url', 'max:2048'],
         ]);
 
         if ($validated['marital_status'] === 'Single') {
@@ -161,6 +193,32 @@ class PassportController extends Controller
         $validated['is_public'] = $request->boolean('is_public');
 
         return $validated;
+    }
+
+    private function storePassportMedia(Passport $passport, array $documents, array $videoLinks): void
+    {
+        foreach ($documents as $document) {
+            if (empty($document['file'])) {
+                continue;
+            }
+
+            $file = $document['file'];
+            $path = $file->store('passports/'.$passport->id, 'local');
+            if ($path === false) {
+                throw new RuntimeException('Unable to store the uploaded passport file.');
+            }
+
+            $passport->files()->create([
+                'file_type' => $document['file_type'],
+                'path' => $path,
+                'original_name' => $file->getClientOriginalName(),
+            ]);
+        }
+
+        $passport->videoLinks()->delete();
+        $passport->videoLinks()->createMany(
+            array_map(fn (string $url) => ['url' => $url], $videoLinks)
+        );
     }
 
     private function sidebarCounts(): array

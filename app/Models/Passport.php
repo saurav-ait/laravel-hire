@@ -62,4 +62,14 @@ class Passport extends Model
     {
         return $this->hasMany(PassportJobInterest::class);
     }
+
+    public function files(): HasMany
+    {
+        return $this->hasMany(PassportFile::class);
+    }
+
+    public function videoLinks(): HasMany
+    {
+        return $this->hasMany(PassportVideoLink::class);
+    }
 }

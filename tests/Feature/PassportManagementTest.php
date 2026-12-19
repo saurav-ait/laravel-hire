@@ -6,6 +6,8 @@ use App\Models\Country;
 use App\Models\Passport;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PassportManagementTest extends TestCase
@@ -134,6 +136,78 @@ class PassportManagementTest extends TestCase
             ]))
             ->assertRedirect(route('admin.passports.create'))
             ->assertSessionHasErrors('job_types.0');
+
+        $this->assertDatabaseCount('passports', 0);
+    }
+
+    public function test_admin_can_upload_passport_files_with_types_and_save_video_links(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->create(['role' => 'admin']);
+        $country = Country::create(['name' => 'Serbia', 'status' => Country::ACTIVE]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.passports.store'), [
+                ...$this->passportPayload($country),
+                'documents' => [
+                    ['file_type' => 'Passport scan', 'file' => UploadedFile::fake()->image('passport-scan.jpg')],
+                ],
+                'video_links' => ['https://example.test/candidate-video'],
+            ])
+            ->assertRedirect(route('admin.passports.index'));
+
+        $passport = Passport::with(['files', 'videoLinks'])->firstOrFail();
+        $file = $passport->files->firstOrFail();
+
+        $this->assertDatabaseHas('passport_files', [
+            'passport_id' => $passport->id,
+            'file_type' => 'Passport scan',
+            'original_name' => 'passport-scan.jpg',
+        ]);
+        $this->assertDatabaseHas('passport_video_links', [
+            'passport_id' => $passport->id,
+            'url' => 'https://example.test/candidate-video',
+        ]);
+        Storage::disk('local')->assertExists($file->path);
+
+        $this->get(route('admin.passports.show', $passport))
+            ->assertOk()
+            ->assertSee('Passport scan')
+            ->assertSee('https://example.test/candidate-video');
+
+        $this->get(route('admin.passports.files.download', [$passport, $file]))
+            ->assertDownload('passport-scan.jpg');
+
+        $employer = User::factory()->create(['role' => 'employer']);
+        $this->actingAs($employer)
+            ->get(route('admin.passports.files.download', [$passport, $file]))
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->delete(route('admin.passports.destroy', $passport))
+            ->assertRedirect(route('admin.passports.index'));
+
+        Storage::disk('local')->assertMissing($file->path);
+        $this->assertDatabaseMissing('passport_files', ['id' => $file->id]);
+        $this->assertDatabaseMissing('passport_video_links', ['passport_id' => $passport->id]);
+    }
+
+    public function test_passport_file_type_and_video_links_are_validated(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $country = Country::create(['name' => 'Serbia', 'status' => Country::ACTIVE]);
+
+        $this->actingAs($admin)
+            ->from(route('admin.passports.create'))
+            ->post(route('admin.passports.store'), [
+                ...$this->passportPayload($country),
+                'documents' => [
+                    ['file' => UploadedFile::fake()->image('passport-scan.jpg')],
+                ],
+                'video_links' => ['not-a-url'],
+            ])
+            ->assertRedirect(route('admin.passports.create'))
+            ->assertSessionHasErrors(['documents.0.file_type', 'video_links.0']);
 
         $this->assertDatabaseCount('passports', 0);
     }

@@ -689,6 +689,59 @@ a { text-decoration: none; }
   margin: 20px 0 0;
 }
 
+.db-passport-media-list {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.db-passport-media-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.8fr) minmax(220px, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.db-passport-media-row--video {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.db-passport-media-row label {
+  display: grid;
+  gap: 6px;
+  color: var(--db-heading);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.db-passport-media-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid var(--db-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--db-heading);
+  font: inherit;
+}
+
+.db-passport-media-display {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.db-passport-media-display li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .db-passport-details__grid > div {
   min-width: 0;
   padding-bottom: 12px;
@@ -706,6 +759,29 @@ a { text-decoration: none; }
   margin: 0;
   color: var(--db-heading);
   overflow-wrap: anywhere;
+}
+
+.db-migration-card { max-width: 760px; }
+
+.db-migration-warning {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--db-warn-soft);
+  color: var(--db-warn);
+  line-height: 1.6;
+}
+
+.db-migration-output {
+  max-height: 360px;
+  margin-bottom: 18px;
+  padding: 14px;
+  overflow: auto;
+  border-radius: 8px;
+  background: var(--db-navy);
+  color: #fff;
+  font: 0.8rem/1.5 Consolas, monospace;
+  white-space: pre-wrap;
 }
 
 .db-job-status {
@@ -1167,6 +1243,8 @@ a { text-decoration: none; }
   .db-country-status-form { min-width: 0; }
   .db-passport-grid,
   .db-passport-details__grid { grid-template-columns: 1fr; }
+  .db-passport-media-row,
+  .db-passport-media-row--video { grid-template-columns: 1fr; }
   .db-passport-grid__wide { grid-column: auto; }
   .db-passport-job-types { grid-column: auto; }
   .db-passport-job-types__options { grid-template-columns: 1fr; }

@@ -57,6 +57,35 @@
         <div><dt>Email</dt><dd>{{ $passport->email ?: '—' }}</dd></div>
       </dl>
     </section>
+
+    <section class="db-card db-passport-details">
+      <h2 class="db-card__title">Passport files</h2>
+      @if ($passport->files->isEmpty())
+        <p class="db-passport-help">No files uploaded.</p>
+      @else
+        <ul class="db-passport-media-display">
+          @foreach ($passport->files as $file)
+            <li>
+              <span><strong>{{ $file->file_type }}</strong> · {{ $file->original_name }}</span>
+              <a href="{{ route('admin.passports.files.download', [$passport, $file]) }}" class="db-btn db-btn--ghost">Download</a>
+            </li>
+          @endforeach
+        </ul>
+      @endif
+    </section>
+
+    <section class="db-card db-passport-details">
+      <h2 class="db-card__title">Video links</h2>
+      @if ($passport->videoLinks->isEmpty())
+        <p class="db-passport-help">No video links added.</p>
+      @else
+        <ul class="db-passport-media-display">
+          @foreach ($passport->videoLinks as $videoLink)
+            <li><a href="{{ $videoLink->url }}" target="_blank" rel="noopener noreferrer">{{ $videoLink->url }}</a></li>
+          @endforeach
+        </ul>
+      @endif
+    </section>
   </main>
 </div>
 @endsection

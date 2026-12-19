@@ -1,4 +1,4 @@
-<form method="POST" action="{{ $formAction }}" class="db-passport-form">
+<form method="POST" action="{{ $formAction }}" class="db-passport-form" enctype="multipart/form-data">
   @csrf
   @if ($isEdit)
     @method('PUT')
@@ -136,6 +136,67 @@
     </p>
   </fieldset>
 
+  <fieldset class="db-passport-fieldset">
+    <legend>Passport files</legend>
+    <p class="db-passport-help">Upload PDF, JPG, PNG, DOC, or DOCX files (up to 10 MB each). Files are stored privately.</p>
+    @php($documentRows = old('documents', [[]]))
+    <div class="db-passport-media-list" id="passportDocuments">
+      @foreach ($documentRows as $index => $documentRow)
+        <div class="db-passport-media-row">
+          <label>
+            <span>File type</span>
+            <input name="documents[{{ $index }}][file_type]" value="{{ $documentRow['file_type'] ?? '' }}" maxlength="100" placeholder="e.g. Passport scan">
+          </label>
+          <label>
+            <span>File</span>
+            <input type="file" name="documents[{{ $index }}][file]" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+          </label>
+          <button type="button" class="db-btn db-btn--ghost db-passport-remove-row">Remove</button>
+        </div>
+      @endforeach
+    </div>
+    <button type="button" class="db-btn db-btn--ghost" id="addPassportDocument">Add another file</button>
+    <template id="passportDocumentTemplate">
+      <div class="db-passport-media-row">
+        <label>
+          <span>File type</span>
+          <input name="documents[__INDEX__][file_type]" maxlength="100" placeholder="e.g. Passport scan">
+        </label>
+        <label>
+          <span>File</span>
+          <input type="file" name="documents[__INDEX__][file]" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+        </label>
+        <button type="button" class="db-btn db-btn--ghost db-passport-remove-row">Remove</button>
+      </div>
+    </template>
+  </fieldset>
+
+  <fieldset class="db-passport-fieldset">
+    <legend>Video links</legend>
+    <div class="db-passport-media-list" id="passportVideoLinks">
+      @php($videoLinkRows = old('video_links', $passport ? $passport->videoLinks->pluck('url')->all() : ['']))
+      @foreach ($videoLinkRows as $videoLink)
+        <div class="db-passport-media-row db-passport-media-row--video">
+          <label>
+            <span>Video URL</span>
+            <input type="url" name="video_links[]" value="{{ $videoLink }}" maxlength="2048" placeholder="https://...">
+          </label>
+          <button type="button" class="db-btn db-btn--ghost db-passport-remove-row">Remove</button>
+        </div>
+      @endforeach
+    </div>
+    <button type="button" class="db-btn db-btn--ghost" id="addPassportVideoLink">Add video link</button>
+    <template id="passportVideoLinkTemplate">
+      <div class="db-passport-media-row db-passport-media-row--video">
+        <label>
+          <span>Video URL</span>
+          <input type="url" name="video_links[]" maxlength="2048" placeholder="https://...">
+        </label>
+        <button type="button" class="db-btn db-btn--ghost db-passport-remove-row">Remove</button>
+      </div>
+    </template>
+  </fieldset>
+
   <div class="db-passport-form__actions">
     <a href="{{ route('admin.passports.index') }}" class="db-btn db-btn--ghost">Cancel</a>
     <button type="submit" class="db-btn">{{ $isEdit ? 'Save changes' : 'Create passport' }}</button>
@@ -156,5 +217,24 @@
 
     maritalStatus.addEventListener('change', updateSpouseField);
     updateSpouseField();
+
+    const addRow = (containerId, templateId) => {
+      const container = document.getElementById(containerId);
+      const template = document.getElementById(templateId);
+      let documentIndex = container.querySelectorAll('.db-passport-media-row').length;
+
+      container.addEventListener('click', (event) => {
+        if (event.target.closest('.db-passport-remove-row')) {
+          event.target.closest('.db-passport-media-row').remove();
+        }
+      });
+
+      return () => {
+        container.insertAdjacentHTML('beforeend', template.innerHTML.replace(/__INDEX__/g, String(documentIndex++)));
+      };
+    };
+
+    document.getElementById('addPassportDocument').addEventListener('click', addRow('passportDocuments', 'passportDocumentTemplate'));
+    document.getElementById('addPassportVideoLink').addEventListener('click', addRow('passportVideoLinks', 'passportVideoLinkTemplate'));
   })();
 </script>
